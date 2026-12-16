@@ -1,27 +1,68 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { defineConfig } from 'vite'
+import { defineConfig, runnerImport } from 'vite'
 import react from '@vitejs/plugin-react'
-import { PROJECTS } from './src/content.js'
+import { CONTACT, EDUCATION, PROJECTS } from './src/content.js'
 
 const base = '/ritam-portfolio/'
 const site = `https://iirickyii.github.io${base}`
 const plain = (text) => text.replace('\u2060', '').replaceAll('**', '').replaceAll('&', '&amp;').replaceAll('"', '&quot;')
 
+/** Tells search engines who the site is about, and which other profiles are the same person. */
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    '@id': `${site}#person`,
+    name: 'Ritam Biswas',
+    description: 'Nanotechnology engineer in Stockholm',
+    url: site,
+    image: `${site}images/me-1280.webp`,
+    homeLocation: { '@type': 'City', name: 'Stockholm' },
+    affiliation: { '@type': 'CollegeOrUniversity', name: 'KTH Royal Institute of Technology', url: 'https://www.kth.se/' },
+    alumniOf: EDUCATION.slice(1).map(({ school }) => ({ '@type': 'CollegeOrUniversity', name: school })),
+    sameAs: [CONTACT.linkedin, CONTACT.github, CONTACT.instagram],
+  },
+}
+
+/** The text of a page as HTML. The app is drawn once in Node, with stand-ins for the parts of a browser it reads on loading. */
+const drawer = async () => {
+  globalThis.location = { pathname: base, hash: '' }
+  globalThis.document = { addEventListener() {}, createElement: () => ({ getContext() {} }) }
+  const load = async (id) => (await runnerImport(id, { configFile: false, logLevel: 'error', base, plugins: [react()] })).module
+  const { default: text } = await load('./src/text.jsx')
+  return (path) => {
+    location.pathname = `${base}${path}`
+    return text()
+      .replace(/<link rel="preload"[^>]*>/g, '') // the head has the ones that matter
+      .replace(/<main[^>]* hidden="">.*?<\/main>/s, '') // the home page, which the app keeps under a project page
+      .replace(/<img (?![^>]*loading=)/g, '<img loading="lazy" ') // so no picture is fetched ahead of the app
+  }
+}
+
 /**
  * Writes a page for every project and every model, so each has an address that can be opened and shared
  * with its own title and description. They all load the same app, which reads the address.
+ * Each also carries its own text for readers that run no script. With script it is never drawn: the app
+ * takes its place before the first paint, so the page arrives and moves as if the text were not there.
  */
 const pages = () => ({
   name: 'pages',
   apply: 'build',
-  closeBundle() {
+  async closeBundle() {
     const font = readdirSync('dist/assets').find((file) => /^archivo-latin-wdth-normal.*woff2$/.test(file))
     const html = readFileSync('dist/index.html', 'utf8').replace('</title>', `</title>\n    <link rel="preload" as="font" type="font/woff2" href="${base}assets/${font}" crossorigin />`)
     const widths = [1280, 1920, 2560].map((width) => `${base}images/me-${width}.webp ${width}w`).join(', ')
     const portrait = `<link rel="preload" as="image" imagesrcset="${widths}" imagesizes="(max-width: 639px) and (min-resolution: 2.5dppx) 640px, (max-width: 639px) 960px, max(100vw, 131svh)" fetchpriority="high" />`
     const home = html.replace('</title>', `</title>\n    ${portrait}`)
-    writeFileSync('dist/index.html', home)
+    const draw = await drawer()
+    const withText = (page, path) => page
+      .replace('</title>', '</title>\n    <style>.mo-js .text { display: none }</style>') // first, so it never waits for a style sheet
+      .replace('<div id="root"></div>', () => `<div id="root"><div class="text">${draw(path)}</div></div>`)
     writeFileSync('dist/404.html', home)
+    writeFileSync('dist/index.html', withText(home, '').replace('</head>', () => `  <script type="application/ld+json">${JSON.stringify(person)}</script>\n  </head>`))
+    const places = ['', ...PROJECTS.map(({ id }) => `work/${id}/`)]
+    writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${places.map((place) => `  <url><loc>${site}${place}</loc></url>\n`).join('')}</urlset>\n`)
     for (const { id, title, short, designs } of PROJECTS) {
       const name = `${plain(title)} | Ritam Biswas`
       const page = html
@@ -29,9 +70,10 @@ const pages = () => ({
         .replace(/(property="og:title" content=")[^"]*/, `$1${name}`)
         .replace(/((?:name="description"|property="og:description") content=")[^"]*/g, `$1${plain(short)}`)
         .replace(/(property="og:url" content="|rel="canonical" href=")[^"]*/g, `$1${site}work/${id}/`)
+      const full = withText(page, `work/${id}/`)
       for (const path of [`work/${id}`, ...designs.map((design) => `work/${id}/3d/${design.id}`)]) {
         mkdirSync(`dist/${path}`, { recursive: true })
-        writeFileSync(`dist/${path}/index.html`, page)
+        writeFileSync(`dist/${path}/index.html`, full)
       }
     }
   },
