@@ -1,8 +1,11 @@
-# Ritam Biswas — Portfolio
+# Ritam Biswas
 
-Personal portfolio for Ritam Biswas, a nanotechnology researcher and data
-scientist working across semiconductor technology, MEMS, space plasma physics,
-and computational science.
+The portfolio of Ritam Biswas, nanotechnology engineer in Stockholm.
+
+**Visit the site: [iirickyii.github.io/ritam-portfolio](https://iirickyii.github.io/ritam-portfolio/)**
+
+It introduces my work with micro and nano devices at KTH and in software R&D at
+BMC Software, with projects that can be explored in 3D.
 
 ## Run locally
 
