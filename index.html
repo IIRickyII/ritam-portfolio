@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-type="service" data-radius="soft" data-buttons="solid" data-motion>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ritam Biswas: nanotechnology engineer in Stockholm</title>
+    <meta name="description" content="I am completing a master’s in nanotechnology at KTH. I design, make and test micro and nano devices in silicon, with a background in software R&amp;D at BMC." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://iirickyii.github.io/ritam-portfolio/" />
+    <meta property="og:title" content="Ritam Biswas: nanotechnology engineer in Stockholm" />
+    <meta property="og:description" content="I am completing a master’s in nanotechnology at KTH. I design, make and test micro and nano devices in silicon, with a background in software R&amp;D at BMC." />
+    <meta property="og:image" content="https://iirickyii.github.io/ritam-portfolio/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://iirickyii.github.io/ritam-portfolio/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f7f9fc" />
+    <meta name="site-kind" content="other" />
+    <meta name="page-type" content="service" />
+    <link rel="stylesheet" href="/assets/system.css" />
+    <link rel="stylesheet" href="/assets/ui/cards.css" />
+    <link rel="stylesheet" href="/assets/motion/motion.css" />
+    <link rel="stylesheet" href="/assets/layout/layout.css" />
+    <!-- The headline waits for the entrance in motion.js, and the statement for its moment, instead of flashing. -->
+    <script>
+      document.documentElement.classList.add('m-enter', 'mo-js')
+      setTimeout(() => document.documentElement.classList.add('m-enter-done'), 700)
+      setTimeout(() => document.documentElement.classList.add('mo-safe'), 2500)
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- main.jsx renders synchronously, so the two scripts after it find the page in place. -->
+    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/assets/system.js"></script>
+    <script type="module" src="/assets/motion/motion.js"></script>
+  </body>
+</html>
