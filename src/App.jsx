@@ -140,12 +140,34 @@ const Nav = ({ home }) => {
   )
 }
 
+/** Puts the address on the clipboard: the modern way, then the older one, which some browsers still allow when the first is refused. */
+const toClipboard = async (text) => {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    // Selecting the text moves the focus, so it goes back to where the visitor was. 16px keeps iOS from zooming in.
+    const back = document.activeElement
+    const field = Object.assign(document.createElement('textarea'), { value: text, readOnly: true })
+    field.style.cssText = 'position: fixed; top: 0; opacity: 0; font-size: 16px'
+    document.body.append(field)
+    field.select()
+    const done = document.execCommand('copy')
+    field.remove()
+    back?.focus({ preventScroll: true })
+    return done
+  }
+}
+
 const CopyEmail = () => {
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState(null) // null, or the result of the last try
+  const timer = useRef(0)
+  useEffect(() => () => clearTimeout(timer.current), [])
   const copy = async () => {
-    await navigator.clipboard.writeText(CONTACT.email)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    const done = await toClipboard(CONTACT.email)
+    setCopied(done)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setCopied(null), done ? 2000 : 4000)
   }
   return (
     <>
@@ -154,7 +176,7 @@ const CopyEmail = () => {
           {copied ? <path d="m4 10.5 4 4 8-9" /> : <><rect x="7" y="7" width="10" height="10" rx="2.5" /><path d="M13 4.5A1.5 1.5 0 0 0 11.5 3h-7A1.5 1.5 0 0 0 3 4.5v7A1.5 1.5 0 0 0 4.5 13" /></>}
         </svg>
       </button>
-      <span className="contact__copied" role="status">{copied ? 'Copied' : ''}</span>
+      <span className="contact__copied" role="status">{copied === null ? '' : copied ? 'Copied' : 'Not copied'}</span>
     </>
   )
 }

@@ -20,9 +20,12 @@ The local site is served at the URL printed by Vite.
 
 ```bash
 npm run lint
-npm run build
+npm test
 npm run deploy
 ```
+
+`npm test` checks the addresses, the slider readings, the text and a fresh
+production build. `npm run deploy` builds the site again before publishing it.
 
 Deployment publishes the production build to the repository's `gh-pages`
 branch for GitHub Pages.

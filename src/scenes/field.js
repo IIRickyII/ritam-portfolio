@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { data } from './data.js'
 import { Line2 } from 'three/examples/jsm/lines/Line2.js'
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js'
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
@@ -29,7 +30,7 @@ const JUNCTIONS = {
 const RANGE = { plate: [121.7, 189.7], ring: [121.7, 172.5] }
 
 export default async function field(base, design) {
-  const { w, h, x: left, wide, deep, maps } = await (await fetch(`${base}data/field-${design}.json`)).json()
+  const { w, h, x: left, wide, deep, maps } = await data(base, `field-${design}`)
   const fields = maps.map((text) => new Uint16Array(Uint8Array.from(atob(text), (c) => c.charCodeAt(0)).buffer))
   const unit = SPAN / Math.max(wide, deep)
   const toX = (um) => (um - left - wide / 2) * unit

@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { TRAVEL } from '../simulated.js'
+import { data as read } from './data.js'
 
 const MM = 1e-3 // layout data is in micrometres, the scene in millimetres
 const THICK = 0.1
@@ -73,8 +74,6 @@ const build = (data, travel, bevel) => data.parts.map(({ role, rings, follow }) 
   mesh.castShadow = mesh.receiveShadow = true
   return mesh
 })
-
-const read = async (base, name) => (await fetch(`${base}data/${name}.json`)).json()
 
 const stroke = (layout, volts) => {
   const v = Math.min(Math.abs(volts), 65), i = Math.min(Math.floor(v), 64), list = TRAVEL[layout]

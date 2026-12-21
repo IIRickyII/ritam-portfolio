@@ -25,7 +25,8 @@
                        visible page. Nothing waits for ever. Returns { destroy }.
   split(el, unit)      wraps the words ('words') or letters ('chars') of el in spans
                        (.mo-w, .mo-c, each with an inner .mo-i that moves) and keeps the text readable:
-                       the host gets aria-label, the spans aria-hidden. Returns the inner spans.
+                       the host gets one visually hidden copy of the text, the spans aria-hidden.
+                       Returns the inner spans.
   lines(words)         groups word spans into lines by their offsetTop; returns an array of arrays.
   fontsReady(ms)       resolves when the fonts are loaded, or after ms.
   clamp, lerp, ease    the maths.
@@ -98,7 +99,12 @@ export function once(el, fn, { threshold = 0.35, margin = '0px', rescue = 3000 }
 }
 
 export function split(el, unit = 'words') {
-  if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
+  if (el.querySelector(':scope > .mo-read')) return [...el.querySelectorAll('.mo-i')];
+  // The words are hidden from screen readers one by one, so the host keeps one readable copy. A hidden copy,
+  // not aria-label: a paragraph may not carry a label, and screen readers skip one there.
+  const read = document.createElement('span');
+  read.className = 'sr-only mo-read';
+  read.textContent = el.textContent.replace(/\s+/g, ' ').trim();
   const inners = [];
   const wrap = (text, cls) => {
     const s = document.createElement('span');
@@ -134,6 +140,7 @@ export function split(el, unit = 'words') {
   };
   walk(el);
   el.querySelectorAll('.mo-w').forEach(w => w.setAttribute('aria-hidden', 'true'));
+  el.prepend(read);
   return inners;
 }
 

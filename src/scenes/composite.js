@@ -1,10 +1,11 @@
 import * as THREE from 'three'
+import { data } from './data.js'
 
 const SIZE = 6 // scene units for the 1 mm square
 
 /** One bed of grains, or with no name the three loadings in one scene that the tour moves between. */
 export default async function composite(base, name) {
-  const all = await (await fetch(`${base}data/particles.json`)).json()
+  const all = await data(base, 'particles')
   const packs = name ? [all[name]] : [all[60], all[70], all[80]]
   const group = new THREE.Group()
 
