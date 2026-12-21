@@ -1,0 +1,1 @@
+const e=async(e,t)=>{let n=await fetch(`${e}data/${t}.json`);if(!n.ok)throw Error(`data/${t}.json: HTTP ${n.status}`);return n.json()};export{e as t};
